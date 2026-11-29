@@ -8,6 +8,7 @@
 VERSION="1.0.0"
 
 CONTROL_FILE="$HOME/.local/.stay_active_on"
+SCHEDULE_FILE="$HOME/.local/.stay_active_schedule"
 PID_FILE="$HOME/.local/.stay_active_pid"
 LOG_FILE="$HOME/.local/.stay_active_log"
 
@@ -35,6 +36,7 @@ COMMANDS:
                   --hours HH:MM-HH:MM   only act inside this window (e.g. 09:00-17:00)
                   --days  A-B           only on these days, 1=Mon..7=Sun (default 1-7)
     stop        Stop the activity daemon
+    schedule    Save a schedule used by every `start` (set --hours/--days | show | clear)
     toggle      Toggle the daemon on/off
     status      Check if daemon is running
     log         View recent activity log
@@ -192,8 +194,51 @@ simulate_activity() {
     log_msg "Daemon stopped"
 }
 
+# Saved schedule fills in what env vars did not set; flags in start_daemon override both.
+# Parsed with grep, never sourced, so the file can't run code.
+load_saved_schedule() {
+    [ -f "$SCHEDULE_FILE" ] || return 0
+    [ -z "${STAY_ACTIVE_HOURS:-}" ] && SCHEDULE_HOURS=$(grep '^hours=' "$SCHEDULE_FILE" | cut -d= -f2)
+    [ -z "${STAY_ACTIVE_DAYS:-}" ] && SCHEDULE_DAYS=$(grep '^days=' "$SCHEDULE_FILE" | cut -d= -f2)
+    SCHEDULE_DAYS=${SCHEDULE_DAYS:-1-7}
+}
+
+schedule_cmd() {
+    case "${1:-show}" in
+        set)
+            shift
+            while [ $# -gt 0 ]; do
+                case "$1" in
+                    --hours) SCHEDULE_HOURS="${2:-}"; shift 2 ;;
+                    --days)  SCHEDULE_DAYS="${2:-}"; shift 2 ;;
+                    *) echo -e "${RED}Unknown option: $1${NC}"; exit 1 ;;
+                esac
+            done
+            validate_schedule
+            mkdir -p "$HOME/.local"
+            printf 'hours=%s\ndays=%s\n' "$SCHEDULE_HOURS" "$SCHEDULE_DAYS" > "$SCHEDULE_FILE"
+            echo -e "${GREEN}Saved${NC}: ${SCHEDULE_HOURS:-any time}, days ${SCHEDULE_DAYS}"
+            echo "Takes effect on next start (run 'stay-active stop && stay-active start' if running)."
+            ;;
+        show)
+            if [ -f "$SCHEDULE_FILE" ]; then
+                STAY_ACTIVE_HOURS= STAY_ACTIVE_DAYS= load_saved_schedule
+                echo "Saved schedule: ${SCHEDULE_HOURS:-any time}, days ${SCHEDULE_DAYS}"
+            else
+                echo "No saved schedule (always active)."
+            fi
+            ;;
+        clear)
+            rm -f "$SCHEDULE_FILE"
+            echo -e "${YELLOW}Schedule cleared${NC} (always active)"
+            ;;
+        *) echo -e "${RED}Usage: stay-active schedule set --hours HH:MM-HH:MM [--days A-B] | show | clear${NC}"; exit 1 ;;
+    esac
+}
+
 start_daemon() {
     shift # drop "start"
+    load_saved_schedule
     while [ $# -gt 0 ]; do
         case "$1" in
             --hours) SCHEDULE_HOURS="${2:-}"; shift 2 ;;
@@ -283,6 +328,10 @@ case "${1:-}" in
     toggle)
         toggle_daemon
         ;;
+    schedule)
+        shift
+        schedule_cmd "$@"
+        ;;
     status)
         status_daemon
         ;;
@@ -300,7 +349,7 @@ case "${1:-}" in
         echo ""
         echo "Usage: stay-active <command>"
         echo ""
-        echo "Commands: start, stop, toggle, status, log"
+        echo "Commands: start, stop, toggle, status, schedule, log"
         echo ""
         echo "Run 'stay-active --help' for more information."
         ;;

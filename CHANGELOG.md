@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Schedule mode: `start --hours HH:MM-HH:MM --days A-B` only acts inside the window
 - `STAY_ACTIVE_HOURS` / `STAY_ACTIVE_DAYS` environment variables
+- `stay-active schedule set|show|clear` to save a schedule between runs
 
 ## [1.0.0] - 2025-12-09
 

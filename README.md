@@ -92,6 +92,7 @@ source ~/.zshrc
 stay-active start     # Start keeping you active
 stay-active stop      # Stop the daemon
 stay-active toggle    # Toggle on/off
+stay-active schedule  # Save work hours (see Schedule below)
 stay-active status    # Check if running
 stay-active log       # View activity log
 stay-active --help    # Show all commands
@@ -118,13 +119,17 @@ $ stay-active log
 By default stay-active runs around the clock. To only act during work hours:
 
 ```bash
-stay-active start --hours 09:00-17:00 --days 1-5   # Mon-Fri
+stay-active start --hours 09:00-17:00 --days 1-5   # one-off, Mon-Fri
+stay-active schedule set --hours 09:00-17:00 --days 1-5   # save for every start
+stay-active schedule show
+stay-active schedule clear
 ```
 
 - `--hours HH:MM-HH:MM` (24h, local time; overnight windows like `22:00-06:00` work)
 - `--days A-B` with 1=Mon … 7=Sun (default `1-7`; wrapping ranges like `6-2` work)
 - Outside the window the daemon stays running but idle, and resumes on its own.
-- Env vars `STAY_ACTIVE_HOURS` / `STAY_ACTIVE_DAYS` work too; `start` flags override them.
+- Precedence: `start` flags > `STAY_ACTIVE_HOURS` / `STAY_ACTIVE_DAYS` env vars > saved schedule.
+- Saved schedule lives in `~/.local/.stay_active_schedule` (removed by the uninstaller).
 
 ---
 
