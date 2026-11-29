@@ -113,6 +113,19 @@ $ stay-active log
 ...
 ```
 
+### Schedule
+
+By default stay-active runs around the clock. To only act during work hours:
+
+```bash
+stay-active start --hours 09:00-17:00 --days 1-5   # Mon-Fri
+```
+
+- `--hours HH:MM-HH:MM` (24h, local time; overnight windows like `22:00-06:00` work)
+- `--days A-B` with 1=Mon … 7=Sun (default `1-7`; wrapping ranges like `6-2` work)
+- Outside the window the daemon stays running but idle, and resumes on its own.
+- Env vars `STAY_ACTIVE_HOURS` / `STAY_ACTIVE_DAYS` work too; `start` flags override them.
+
 ---
 
 ## How It Works
@@ -205,7 +218,7 @@ Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [ ] Linux support (xdotool)
 - [ ] Windows support (PowerShell)
 - [ ] Configurable intervals
-- [ ] Schedule mode (work hours only)
+- [x] Schedule mode (work hours only)
 - [ ] Native menu bar app
 
 ---

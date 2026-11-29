@@ -41,7 +41,7 @@ Open an issue with the `enhancement` label describing:
 - **Linux support** - Use xdotool instead of cliclick
 - **Windows support** - PowerShell/AutoHotkey version
 - **Configurable intervals** - CLI flags for custom timing
-- **Schedule mode** - Only run during specified hours
+- ~~Schedule mode~~ (done)
 - **Menu bar app** - Native macOS app with GUI toggle
 - **Homebrew formula** - Official tap for easier installation
 
